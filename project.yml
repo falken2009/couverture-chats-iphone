@@ -9,8 +9,8 @@ targets:
     platform: iOS
     sources:
       - path: CouvertureChats
-        excludes: ["Resources/**"]
-      - path: CouvertureChats/Resources
+        excludes: ["www/**"]
+      - path: CouvertureChats/www
         type: folder
     info:
       path: CouvertureChats/Info.plist
