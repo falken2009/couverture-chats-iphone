@@ -17,27 +17,33 @@ struct WebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        config.websiteDataStore = .default()   // garde les couvertures entre deux ouvertures
+        config.websiteDataStore = .default()
+        let js = "if(!navigator.clipboard){Object.defineProperty(navigator,'clipboard',{value:{writeText:function(t){window.webkit.messageHandlers.copier.postMessage(String(t));return Promise.resolve();}}});}"
+        config.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        config.userContentController.add(context.coordinator, name: "copier")
         let web = WKWebView(frame: .zero, configuration: config)
-        web.uiDelegate = context.coordinator
         web.navigationDelegate = context.coordinator
         web.isOpaque = false
         web.backgroundColor = .clear
-        web.scrollView.contentInsetAdjustmentBehavior = .automatic
-        if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Resources") {
+        if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "www") {
             web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         }
         return web
     }
+
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
-        // Ouvre les liens externes (vidéos, sites) dans Safari
-        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-            if let url = action.request.url, ["http", "https"].contains(url.scheme ?? "") {
-                UIApplication.shared.open(url); decisionHandler(.cancel); return
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if let text = message.body as? String { UIPasteboard.general.string = text }
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+            if let url = navigationAction.request.url, ["http", "https"].contains(url.scheme ?? "") {
+                _ = await UIApplication.shared.open(url)
+                return .cancel
             }
-            decisionHandler(.allow)
+            return .allow
         }
     }
 }
