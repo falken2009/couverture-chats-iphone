@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Couverture aux chats</title>
+<meta name="claude:search" content="Appli de crochet pour créer une couverture avec des chats : patchwork de carrés ou grands motifs, choix des couleurs et de la taille, dessin sur grille, photo transformée en grille, puis suivi rang par rang et estimation de la laine. Fond rose, grand aperçu de la couverture. Autres noms : patron crochet, grille C2C, plaid chat, compteur de rangs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6cfd6,#2b121d);--ink:light-dark(#2c1220,#fdebef);--card:light-dark(#fff,#43202f);--line:light-dark(#b98592,#8a5a6b);--acc:light-dark(#a80f45,#ff9db8);--on:light-dark(#fff,#2b121d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px}
+button{cursor:pointer;font-weight:700;touch-action:manipulation}input,select{width:100%;font-size:16px}
+button[aria-pressed=true],button.main{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:disabled{opacity:.45}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-weight:700;font-size:15px}label>input,label>select{margin-top:4px;font-weight:400}
+p{margin:0}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:16px;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:32px}#proj{width:auto;max-width:200px}
+main{max-width:1240px;margin:auto;padding:0 16px 32px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}#left{position:sticky;top:12px}}
+#view{overflow:auto;max-height:54vh;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
+#view canvas{display:block;margin:auto}#tools{margin-top:10px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+section{display:grid;gap:18px;margin-top:18px}h2{font-size:24px}h3{font-size:19px;margin-bottom:8px}
+</style>
+<header><h1>Couverture aux chats</h1>
+<div class="row"><select id="proj" aria-label="Mes couvertures"></select><button id="new">Nouvelle</button></div></header>
+<main>
+<div id="left">
+<div id="view"><canvas id="cv" role="img" aria-label="Aperçu de la couverture"></canvas></div>
+<div id="tools" class="row"><button id="zo" aria-label="Dézoomer">−</button><button id="zi" aria-label="Zoomer">+</button><button id="solo" class="main"></button><button id="paint" aria-pressed="false">Peindre</button><button id="undo" disabled>Annuler</button></div>
+<p id="info" style="margin-top:8px"></p>
+<p id="msg" role="status" style="font-weight:700;color:var(--acc)"></p>
+</div>
+<div>
+<nav><button data-tab="draw" aria-pressed="true">Dessiner</button><button data-tab="work" aria-pressed="false">Crocheter</button><button data-tab="yarn" aria-pressed="false">Laine</button></nav>
+<style>
+#motifs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#motifs button{padding:6px;display:grid;place-items:center;aspect-ratio:1}#motifs canvas{width:100%;max-height:100%;object-fit:contain}
+#pal{display:grid;gap:8px}#pal div{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px}#pal input[type=color]{padding:4px}
+input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none}
+</style>
+<section id="draw">
+<div><h3>Modèle</h3><div class="two"><button data-src="patch">Patchwork</button><button data-src="motif">Grands chats</button></div></div>
+<div id="patchm"><h3>Style des chats</h3><div class="two" style="margin-bottom:18px"><button data-st="r">Réaliste</button><button data-st="s">Simple</button><button data-st="n" style="grid-column:1/-1">Noir et blanc, 2 couleurs</button></div><h3 id="tt"></h3><p style="margin-bottom:8px">Touchez un carré de la couverture pour le changer.</p>
+<div class="two"><label>Motif du carré<select id="tm"></select></label><label>Fond du carré<select id="tb"></select></label>
+<label id="lk">Pelage du chat<select id="tk"></select></label><label>Côté d’un carré (cm)<input id="sq" type="number" inputmode="numeric" min="8" max="130"></label><label id="lc">Couleur des chats<select id="cc"><option value="n">Tous anthracite</option><option value="m">Anthracite et roux</option></select></label></div>
+<button id="mix" style="margin-top:12px">Mélanger les carrés</button></div>
+<div class="bigm"><h3>Choisir les chats</h3><div id="motifs"></div>
+<label style="margin-top:12px">Alterner avec<select id="m2"></select></label></div>
+<div class="two">
+<label>Taille de la couverture<select id="size"><option value="70x90">Bébé 70 × 90</option><option value="100x130">Plaid 100 × 130</option><option value="130x170">Canapé 130 × 170</option><option value="free">Sur mesure</option></select></label>
+<label>Technique<select id="tech"><option value="c2c">C2C, diagonale</option><option value="mini">Mini C2C, petits blocs</option><option value="ms">Mailles serrées</option></select></label>
+<label>Largeur (cm)<input id="w" type="number" inputmode="numeric" min="20" max="250"></label>
+<label>Hauteur (cm)<input id="h" type="number" inputmode="numeric" min="20" max="250"></label>
+<label class="bigm">Grandeur des chats<input id="scale" type="range" min="1" max="8"></label>
+<label class="bigm">Espace entre les chats<input id="gap" type="range" min="1" max="10"></label>
+<label class="bigm">Bordure<input id="border" type="range" min="0" max="10"></label>
+</div>
+<div><h3>Couleurs</h3><p style="margin-bottom:8px">Touchez « Pinceau » pour peindre avec une couleur sur la grille.</p><div id="pal"></div><button id="addc" style="margin-top:8px">Ajouter une couleur</button></div>
+<div><h3>Votre chat en photo</h3><p>La photo devient toute la couverture. Un gros plan sur fond uni donne le meilleur résultat. Elle reste sur votre appareil.</p>
+<div class="two" style="margin-top:8px"><label>Photo<input id="photo" type="file" accept="image/*"></label><label>Nombre de couleurs<select id="nc"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label></div></div>
+<div><h3>Transférer sur un autre appareil</h3><p>Copiez le code ici, envoyez-le-vous, puis collez-le dans l’appli de l’autre appareil. Votre place dans le rang suit aussi.</p>
+<textarea id="code" rows="3" aria-label="Code de la couverture" placeholder="Collez un code ici" style="width:100%;margin:8px 0;font:14px/1.4 monospace;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px"></textarea>
+<div class="two"><button id="cex">Copier mon code</button><button id="cim">Ouvrir le code collé</button></div></div>
+<div class="two"><label>Nom de la couverture<input id="name" maxlength="40"></label><div style="align-self:end"><button id="del" style="width:100%">Supprimer</button></div></div>
+</section>
+<style>
+#big{font:600 52px/1 Fredoka,sans-serif}#bar{height:12px;border-radius:9px;background:var(--card);overflow:hidden}#bar i{display:block;height:100%;background:var(--acc)}
+#runs{display:grid;gap:6px;padding:0;margin:0;list-style:none}#runs button{width:100%;display:grid;grid-template-columns:34px 56px minmax(0,1fr);align-items:center;text-align:left;gap:10px}#runs .x{opacity:.4;text-decoration:line-through}
+.sw{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:block}#runs b{font:600 24px/1 Fredoka,sans-serif}
+#nextrow{flex:1;min-height:60px;font-size:19px}
+</style>
+<section id="work" hidden>
+<p id="stop" style="background:var(--card);border-radius:12px;padding:12px"></p>
+<div id="tnav" class="row"><button id="tp" aria-label="Carré précédent">←</button><b id="tl" style="flex:1;text-align:center"></b><button id="tn" aria-label="Carré suivant">→</button></div>
+<div><div id="big"></div><p id="dir" style="margin:8px 0"></p><div id="bar"><i></i></div></div>
+<div class="row"><button id="prevrow">Précédent</button><button id="nextrow" class="main">Rang terminé</button></div>
+<button id="pt" class="main" style="width:100%;min-height:72px;font-size:19px;display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10px"></button>
+<div><p id="nl" style="font-weight:700;margin-bottom:8px"></p><div class="row"><button id="nm">− 1</button><button id="np">+ 1</button><button id="n5">+ 5</button></div></div>
+<ul id="runs"></ul>
+<div class="two"><label>Aller au rang<input id="goto" type="number" inputmode="numeric" min="1"></label><label>Main<select id="hand"><option value="d">Droitier</option><option value="g">Gaucher</option></select></label></div>
+<div><h3>Comment faire</h3><div id="how" style="display:grid;gap:8px"></div></div>
+<button id="copy">Copier tout le patron</button>
+</section>
+<style>#need{width:100%;border-collapse:collapse}#need td,#need th{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}#need td:first-child,#need th:first-child{text-align:left}</style>
+<section id="yarn" hidden>
+<label>Grosseur de laine<select id="wool"><option value="dk">Fine (DK), crochet 4 mm</option><option value="aran">Moyenne (Aran), crochet 5 mm</option><option value="bulky">Grosse (Bulky), crochet 8 mm</option></select></label>
+<div><h3>Pelotes à prévoir</h3><table id="need"></table><p style="margin-top:8px">Estimation avec 10 % de marge. Votre main et votre laine peuvent changer le résultat : crochetez un échantillon avant d’acheter.</p></div>
+<div><h3>Votre échantillon</h3><p style="margin-bottom:8px">Comptez sur un carré de 10 cm, puis corrigez ici. La grille s’adapte pour garder la bonne taille.</p>
+<div class="two"><label><span id="lsx"></span><input id="sx" type="number" inputmode="decimal" step="0.5" min="1" max="40"></label><label><span id="lsy"></span><input id="sy" type="number" inputmode="decimal" step="0.5" min="1" max="40"></label>
+<label>Mètres par pelote<input id="ball" type="number" inputmode="numeric" min="10" max="2000"></label></div></div>
+</section>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M={
+tete:['Tête de chat',["1...........1","11.........11","131.......131","1311111111131","1111111111111","1112111112111","1112111112111","1111113111111","2211112111122","1111121211111",".11111111111.","..111111111.."]],
+assis:['Chat assis',["..1...1......","..11.11......","..11111......","..11111......","..11111......","...111.......","..11111......",".1111111.....",".1111111...1.","111111111..11","111111111...1","111111111...1","111111111..11","111111111111.",".1111111111.."]],
+marche:['Chat qui marche',["1...........1.1.","1...........111.","11..........1211",".1..........1111",".11111111111111.",".1111111111111..",".1111111111111..",".111111111111...",".11.11...11.11..",".1...1...1...1..",".1...1...1...1.."]],
+couche:['Chat couché',["1...1..........","11111..........","12121..........","11311111111....","1111111111111..",".1111111111111.",".11111111111111",".1111111111.111","..111111111111."]],
+patte:['Patte',["...11.11...","...11.11...","11.11.11.11","11.......11","11..111..11","...11111...","..1111111..","..1111111..","..111.111.."]]};
+const el=(x,y,a,b,c,d)=>((x-a)/c)**2+((y-b)/d)**2<=1;
+const head=(L,Rr)=>(x,y)=>{const a=Math.abs(x-12),k=x<12?L:Rr,e=a-4.2;
+ if(y>11&&y<16){if(k=='o'&&el(a,y,4.2,13.2,2.3,2.2))return Math.abs(a-4)<.8&&Math.abs(y-13.2)<1.6?1:9;
+  if(k=='d'&&el(a,y,4.2,13.2,2.3,2.2))return Math.abs(x-(x<12?9:17.4))<.9&&Math.abs(y-13.6)<1.4?1:9;
+  if(k=='h'&&Math.abs(e)<2.5&&Math.abs(y-12.4-e*e*.3)<.65)return 2;if(k=='z'&&Math.abs(e)<2.5&&Math.abs(y-14+e*e*.3)<.65)return 2}
+ if(a<1.4&&Math.abs(y-16.4)<.6)return 3;if(a<2.1&&a>.6&&Math.abs(y-18.4)<.55)return 2;
+ const hd=el(x,y,12,14.5,8.7,7),w=Math.abs(y-16.4)<.5||Math.abs(y-18.5)<.5;if(w&&a>5.9&&a<11)return hd?2:1;
+ if(y>6&&y<10&&a>7.3-(y-5.4)*.5&&a<7.7)return 3;if(hd||(y>2.6&&y<12&&a<7.6+(y-3)*.12&&a>7-(y-3)*.8))return 1;return 0};
+const T={content:['Chat content',head('h','h')],curieux:['Chat curieux',head('o','o')],clin:['Clin d’œil',head('o','h')],dort:['Chat qui dort',head('z','z')],cote:['Regard de côté',head('d','d')],
+dos:['Chat assis',(x,y)=>{const a=Math.abs(x-12);if(a<3&&Math.abs(y-11.2)<.6)return 3;if(y>22)return 0;const q=Math.hypot(x-18.2,y-17.2);return el(x,y,12,17.5,5.6,7)||el(x,y,12,8,4.3,3.6)||(y>2.4&&y<7&&a<4.2&&a>3.4-(y-2.4)*.7)||(q<3.6&&q>2&&(x>18||y>17))?1:0}],
+patte:['Patte rose',(x,y)=>{const a=Math.abs(x-12);if(el(x,y,12,15.5,3.8,2.8)||el(a,y,5.8,10.6,1.4,1.8)||el(a,y,2.1,7.8,1.4,1.8))return 3;return el(x,y,12,12.3,8.8,9.3)?1:0}],
+poisson:['Poisson',(x,y)=>el(x,y,6.4,11,.9,.9)?1:Math.abs(x-9.6)<.6&&Math.abs(y-12)<2.8?2:el(x,y,10,12,7,4.8)||(x>15&&x<21.5&&Math.abs(y-12)<(x-14)*.75)?3:0],
+pelote:['Pelote de laine',(x,y)=>{if(el(x,y,11.5,11.5,7.8,7.8))return (x<12?(x+y):(x-y+48))%4<1?2:8;return x>11&&x<22&&Math.abs(y-19.5+Math.sin(x*.8)*.9)<.65?8:0}]};
+// chats réalistes : coordonnées 0..100, rôles D foncé, M moyen, L clair, W blanc, K noir, P rose, E oeil
+const tri=(x,y,a,b,c,d,e,f)=>{const s=(p,q,r,t)=>(x-r)*(q-t)-(p-r)*(y-t),u=s(a,b,c,d),v=s(c,d,e,f),w=s(e,f,a,b);return!((u<0||v<0||w<0)&&(u>0||v>0||w>0))};
+const seg=(x,y,a,b,c,d,w)=>{const t=clamp(((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2),0,1);return Math.hypot(x-a-t*(c-a),y-b-t*(d-b))<w};
+const face=(eye,fine)=>(x,y)=>{const a=Math.abs(x-50),s=x<50?-1:1,hd=el(a,y,0,50,36,28)||el(a,y,22,60,17,14)||el(a,y,0,71,18,11);
+ const A=a-17,yy=y-49+A*.28;
+ if(eye=='z'){if(Math.abs(A)<9.5&&Math.abs(y-48-(1-(A/9.5)**2)*5)<2.1)return'Z'}
+ else{const top=eye=='m'?-2.2:-9;if(el(A,yy,0,0,9.6,7.6)&&yy>top){const px=eye=='c'?A*s-3.4:A;return el(px,yy,0,.5,eye=='o'?3.6:2.3,eye=='o'?5.6:6.8)?(!fine&&el(A*s,yy,2.2,-3.4,1.9,1.9)?'W':'K'):'E'}
+  if(el(A,yy,0,0,12.2,10)&&yy>top-3.2)return'K'}
+ if(y>57&&y<65&&a<(65-y)*.95+.6)return'P';
+ if((a<1.6&&y>=64&&y<70.5)||(a>=1.4&&a<6&&y>69.5&&y<72.3)||(a>=6&&a<9&&y>67&&y<69.8))return'K';
+ if(el(a,y,9,67,11.5,8.5)||el(a,y,0,76,9,5))return'W';
+ if(hd){if((a<1.9&&y<36)||seg(a,y,8.5,21,7,34,1.8)||seg(a,y,17,24,13.5,34,1.8)||seg(a,y,28,52,40,48,1.8)||seg(a,y,27,60,40,59,1.8)||seg(a,y,25,68,36,70,1.7))return'D';
+  if(a<5&&y>38)return'L';if(el(A,yy,0,0,15,13.5)||(a<30&&y>63))return'L'}
+ if(tri(a,y,31,13,34.5,33,19,29))return'P';if(tri(a,y,32,4,39,42,8,25))return tri(a,y,32,8,37,38,12,26)?'M':'D';
+ return hd?'M':0};
+const bust=e=>{const f=face(e);return(x,y)=>{const v=f(x,y);if(v)return v;const a=Math.abs(x-50);if(el(a,y,0,108,36,34)){if(el(a,y,0,96,14,19))return'W';return seg(a,y,20,86,32,98,1.9)||seg(a,y,17,94,25,102,1.9)?'D':'M'}return 0}};
+const TR={
+face:['Yeux grands ouverts',bust('o')],fixe:['Regard perçant',bust('f')],mi:['Yeux mi-clos',bust('m')],cote2:['Regard de côté',bust('c')],ferme:['Yeux fermés',bust('z')],
+assis2:['Chat assis',(x,y)=>{const v=face('f',1)(50+(x-46)/.66,(y-1)/.66);if(v)return v;const a=Math.abs(x-46);
+ if(el(a,y,7.5,93,7,4.2))return a<1.4?'D':'W';if(a<1.5&&y>70&&y<94)return'D';if(a<13.5&&y>66&&y<92){return a>11.5?'D':'M'}
+ if(el(a,y,0,60,9,14))return'W';
+ const h=Math.hypot((x-72)/1,(y-74)/1.15);if(x>66&&h>10.5&&h<18.5&&(y>66||x>74))return(Math.atan2(y-74,x-72)*57+360)%42<15?'D':'M';
+ if(el(a,y,0,62,18,20)||el(a,y,17,82,13,14)){if(seg(a,y,14,58,19,64,1.9)||seg(a,y,20,74,29,78,1.9)||seg(a,y,19,83,30,86,1.9))return'D';return'M'}return 0}],
+rond:['Chat endormi en rond',(x,y)=>{const hx=x-33,hy=y-58,a=Math.abs(hx);
+ if(a>4&&a<12&&Math.abs(hy-1-(1-((a-8)/4)**2)*2.6)<1.6)return'Z';if(a<3&&Math.abs(hy-7)<2)return'P';if(el(a,hy,4,10,7,5))return'W';
+ if(tri(a,hy,14,-18,16,-9,8,-12))return'P';
+ if(el(hx,hy,0,2,20,15)||tri(a,hy,16,-25,19,0,4,-11)){if((a<1.7&&hy<-4)||seg(a,hy,7,-12,6,-5,1.6)||seg(a,hy,15,3,20,2,1.5))return'D';return hy>-5&&a<14?'L':'M'}
+ if(el(hx,hy,0,2,22.5,17.5)&&hy>-12)return'D';
+ const q=((x-52)/42)**2+((y-58)/30)**2;if(q>1)return 0;
+ if(y>70&&q>.5){if(x<34)return'W';return x%13<5?'D':'M'}if(y>68&&q>.42)return'D';
+ const t=(Math.atan2((y-60)/30,(x-50)/42)*57+360)%360;return q>.22&&t>190&&t%23<8?'D':q<.12?'L':'M'}],
+marche2:['Chat qui marche',(x,y)=>{
+ if(el(x,y,86,36,2.6,2.4))return'E';if(el(x,y,95,41,2,1.8))return'P';if(el(x,y,91,45,5.5,4))return'W';if(tri(x,y,80,19,84,28,78,28))return'P';
+ if(el(x,y,83,38,12.5,11.5)||tri(x,y,79,14,86,29,73,31)||tri(x,y,89,17,92,31,83,28))return seg(x,y,74,38,79,41,1.7)||seg(x,y,82,28,81,33,1.6)?'D':'M';
+ for(const [a,b,c,d,e,f,n]of[[24,58,18,74,23,89,0],[70,58,77,74,76,89,0],[30,60,36,75,34,89,1],[64,60,62,75,57,89,1]]){if(el(x,y,e+2.5,90,5.5,3.2))return n?'W':'L';if(seg(x,y,a,b,c,d,6)||seg(x,y,c,d,e,f,3.9))return n?((y>70&&y%9<3)?'D':'M'):'D'}
+ if(seg(x,y,22,46,10,36,3.6)||seg(x,y,10,36,8,18,3.5)||seg(x,y,8,18,14,9,3.4))return y<14?'D':y%9<3.5?'D':'M';
+ if(el(x,y,46,51,29,14)||el(x,y,68,46,14,13)||el(x,y,28,51,12,14)){if(y>59)return'L';if(y<40.5)return'D';return(x+(y-50)*.25)%9.5<3.2&&y<57?'D':'M'}return 0}],
+dos:['Chat de dos',(x,y)=>{const a=Math.abs(x-50);if(tri(a,y,15,14,17,28,8,24))return'P';if(tri(a,y,16,6,20,32,4,24))return'D';
+ const q=Math.hypot(x-84,y-66);if(x>70&&q>13&&q<20&&(y>66||x>84))return'M';if(seg(x,y,72,90,86,84,3.6))return'M';
+ if(el(x,y,50,32,19,16)||el(x,y,50,70,26,27)){if(a<2.4)return'D';return(y+a*a*.012)%10<3.2&&a>4?'D':'M'}return 0}],
+patte2:['Patte de chat',(x,y)=>{const a=Math.abs(x-50);if(el(a,y,0,68,15,11)||el(a,y,8,40,5.5,7)||el(a,y,23,48,5.5,7))return'C';
+ if(el(a,y,0,58,33,37))return el(a,y,0,58,30,34)?'L':'D';return 0}],
+profil:['Chat de profil',(x,y)=>{if(tri(x,y,34,28,38,14,44,28))return'P';if(tri(x,y,29,31,38,6,49,30))return'D';
+ if(el(x,y,61,46,1.6,4))return'K';if(el(x,y,60,46,4.2,5))return'E';if(tri(x,y,79,53,85,53,82,58))return'P';if(seg(x,y,82,58,78,64,1.2))return'K';
+ if(el(x,y,66,66,11,6)||el(x,y,74,60,9,6))return'W';if(seg(x,y,36,44,46,48,1.7)||seg(x,y,34,54,44,56,1.7))return'D';
+ if(el(x,y,46,52,26,24)||el(x,y,70,58,13,10))return'M';if(el(x,y,40,90,28,18))return seg(x,y,26,82,34,98,1.8)||seg(x,y,40,78,46,96,1.8)?'D':'M';return 0}],
+etire:['Chat qui s’étire',(x,y)=>{if(seg(x,y,19,61,24,61,1.2)||seg(x,y,28,61,33,61,1.2))return'Z';if(el(x,y,27,68,4,3))return'W';
+ if(tri(x,y,17,47,20,57,26,54)||tri(x,y,36,47,32,55,27,54))return'D';if(el(x,y,26,62,11,10))return'M';
+ if(seg(x,y,72,50,86,30,3.5)||seg(x,y,86,30,80,18,3.2))return y<24?'D':'M';
+ if(seg(x,y,30,74,10,86,4.5)||seg(x,y,36,76,16,88,4.5)||seg(x,y,70,52,74,86,6)||seg(x,y,62,56,62,86,6))return y>83?'L':'M';
+ if(seg(x,y,30,68,70,50,12))return x%10<3&&y<66?'D':y>66?'L':'M';return 0}],
+cache:['Chat qui dépasse',(x,y)=>{const a=Math.abs(x-50);if(y>86&&y<100&&el(a,y,18,87,8,5))return'W';if(y>=88)return 0;return face('o')(x,y-30)||0}]};
+const CO={g:['Gris tigré',{D:10,M:11,L:12,W:6}],r:['Roux tigré',{D:13,M:8,L:14,W:6}],n:['Noir',{D:10,M:5,L:10,W:11}],t:['Noir et blanc',{D:10,M:5,L:10,W:6}]};
+for(const k in CO)Object.assign(CO[k][1],{K:5,P:7,E:9,C:7,Z:k=='n'||k=='t'?12:5});
+const RP=[['Gris foncé','#4b4a52'],['Gris moyen','#8d8a90'],['Gris clair','#c4c0c0'],['Roux foncé','#8f4218'],['Roux clair','#efb27c']];
+const NB={};for(const k in TR)NB[k]=[TR[k][0],(x,y,w)=>{const v=TR[k][1](x,y),st=k=='assis2',ro=k=='rond',A=Math.abs(x-50);if(!v)return 0;
+ const line=v=='D'&&((ro&&y<=72&&!el(x,y,33,60,20,15))||(st&&y>66&&Math.abs(x-46)<14));if(line)return'V';
+ if(k=='marche2')return(v=='P'&&y<32)||v=='E'?'V':'B';
+ if(w){if(v=='K'||v=='P'||v=='Z'||v=='C'||(v=='E'&&(st||Math.abs(A-17)<5.5)))return'V';if(!st&&!ro&&((A<15&&y>80&&y<83.5)||(v=='D'&&y>84)))return'V';if(st&&y>52&&y<55&&Math.abs(x-46)<10)return'V';return'B'}
+ if(v=='E'||v=='Z'||v=='C')return'V';
+ if(v=='P')return(st?y<30:ro?y<56:y<45)?'V':'B';
+ if(v=='W')return(st&&y>80)||(ro&&(y>74||x>46))?'B':'V';
+ return'B'}];
+const isN=p=>p.style=='n',isR=p=>p.style=='r'||isN(p),kit=p=>isN(p)?NB:isR(p)?TR:T;
+const PP=[['Bleu ciel','#b9dcf0'],['Menthe','#b4e0c2'],['Jaune paille','#f7d774'],['Corail','#f5a58c'],['Lilas','#d6c3ec'],['Chat anthracite','#322c38'],['Crème','#fff6e4'],['Rose','#e0608a'],['Roux','#cf7431'],['Yeux verts','#a4cc4e']];
+const isP=()=>P.src=='patch',topal=a=>a.map(q=>({n:q[0],c:q[1]}));
+const W={dk:{ms:[16,18],mini:[8,8],c2c:[5,5],m:1040,ball:125},aran:{ms:[13,15],mini:[6.5,6.5],c2c:[4,4],m:880,ball:170},bulky:{ms:[9,10],mini:[4.5,4.5],c2c:[2.8,2.8],m:720,ball:100}};
+const PAL=[['Rose poudré','#f2b8c0'],['Chat anthracite','#3b3340'],['Yeux crème','#fff3d6'],['Nez framboise','#d8406a'],['Chat roux','#d9813a'],['Bordure prune','#7a2c50']];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fresh=()=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'Plaid aux chats',t:0,src:'patch',sq:26,style:'r',cc:'n',tile:0,rows:{},tiles:[],m1:'tete',m2:'assis',w:100,h:130,tech:'ms',wool:'aran',sx:13,sy:15,ball:170,scale:1,gap:3,border:2,pal:topal([...PP,...RP]).map((c,i)=>i==7?{n:'Rose pâle',c:'#e7a3ad'}:c),row:0,hand:'d'});
+let P,list=[],undo=[],zoom=1,painting=false,brush=1,tab='draw',img=null,store=null,ready=false;
+const tdim=p=>{p.sq=clamp(Math.max(p.sq||18,Math.ceil((p.tech=='c2c'?(isR(p)?220:180):(isR(p)?320:200))/p.sx)),8,130);const c=Math.round(p.sq*p.sx/10),q=Math.round(p.sq*p.sy/10);return[c,q,clamp(Math.round(p.w/p.sq),1,220/c|0),clamp(Math.round(p.h/p.sq),1,320/q|0)]};
+const dims=p=>p.src=='patch'?(([c,q,a,b])=>[c*a,q*b])(tdim(p)):[clamp(Math.round(p.w*p.sx/10),8,220),clamp(Math.round(p.h*p.sy/10),8,320)];
+const enc=g=>g.map(v=>typeof v=='number'?v.toString(36):v).join(''),at=i=>parseInt(P.grid[i],36);
+function tile(p,g,k){const [c,q,nx]=tdim(p),t=p.tiles[k],f=(kit(p)[t.m]||Object.values(kit(p))[0])[1],X=k%nx*c,Y=(k/nx|0)*q,m=[t.b,t.c,6,7];
+ if(isR(p)){const z=isN(p)?{B:1-t.b,V:t.b}:CO[t.k||'g'][1];for(let y=0;y<q;y++)for(let x=0;x<c;x++){const n={};let best=0,bv=0;for(const j of[.5,.17,.83])for(const i of[.5,.17,.83]){const v=f((x+i)*100/c,(y+j)*100/q,t.b)||'_';n[v]=(n[v]||0)+(v=='P'||v=='K'||v=='Z'||v=='C'?1.25:1);if(n[v]>bv){bv=n[v];best=v}}g[(Y+y)*p.C+X+x]=best=='_'?t.b:z[best]}return}
+ for(let y=0;y<q;y++)for(let x=0;x<c;x++){const v=f((x+.5)*24/c,(y+.5)*24/q);g[(Y+y)*p.C+X+x]=v>3?v:m[v]}}
+function patch(p,mix){const [c,q,nx,ny]=tdim(p);if(mix||p.nx!=nx||p.ny!=ny||!p.tiles?.length){const o=p.tiles||[],on=p.nx,hs=['content','curieux','clin','dort','cote'],ot=['dos','patte','poisson','pelote'],rd=a=>a[Math.random()*a.length|0],t=[];
+  for(let k=0;k<nx*ny;k++){const x=k%nx,y=k/nx|0;if(!mix&&on&&x<on&&o[y*on+x]){t.push(o[y*on+x]);continue}const l=x?t[k-1]:0,u=t[k-nx],no=(v,z)=>v!=l?.[z]&&v!=u?.[z];
+   const pool=isR(p)?Object.keys(kit(p)):Math.random()<.62?hs:ot;t.push({k:rd(Object.keys(CO).filter(v=>no(v,'k'))),m:rd(pool.filter(v=>no(v,'m'))),b:isN(p)?(x+y)%2:rd([0,1,2,3,4].filter(v=>no(v,'b'))),c:p.cc=='m'&&Math.random()<.35?8:5})}
+  p.tiles=t;p.nx=nx;p.ny=ny;p.rows={};p.pos={};p.row=0;p.tile=0}
+ p.C=c*nx;p.R=q*ny;const g=new Array(p.C*p.R).fill(0);p.tiles.forEach((_,k)=>tile(p,g,k));p.grid=enc(g);p.fit=true}
+function build(p,mix){if(p.src=='patch')return patch(p,mix);
+ const [C,R]=dims(p),g=new Array(C*R).fill(0),a=M[p.m1][1],b=(M[p.m2]||M[p.m1])[1],s=p.scale,B=Math.min(p.border,Math.floor(Math.min(C,R)/3));
+ const mw=Math.max(a[0].length,b[0].length)*s,mh=Math.max(a.length,b.length)*s,iw=C-2*B,ih=R-2*B;
+ const nx=Math.floor((iw-p.gap)/(mw+p.gap)),ny=Math.floor((ih-p.gap)/(mh+p.gap));
+ for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(x<B||y<B||x>=C-B||y>=R-B)g[y*C+x]=5;
+ const ex=(iw-nx*mw)/(nx+1),ey=(ih-ny*mh)/(ny+1);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const odd=(i+j)%2,m=odd?b:a,X=Math.round(B+ex+i*(mw+ex)+(mw-m[0].length*s)/2),Y=Math.round(B+ey+j*(mh+ey)+(mh-m.length*s)/2);
+  for(let y=0;y<m.length*s;y++)for(let x=0;x<m[0].length*s;x++){const c=m[y/s|0][x/s|0];if(c!='.'&&Y+y<R&&X+x<C)g[(Y+y)*C+X+x]=c=='1'?(odd?4:1):+c}}
+ p.C=C;p.R=R;p.grid=enc(g);p.fit=nx>0&&ny>0}
+function resample(p){const [C,R]=dims(p),o=p.grid,c0=p.C,r0=p.R;let s='';for(let y=0;y<R;y++)for(let x=0;x<C;x++)s+=o[Math.floor(y*r0/R)*c0+Math.floor(x*c0/C)];p.C=C;p.R=R;p.grid=s}
+function fromPhoto(p,k){p.src='photo';
+ const [C,R]=dims(p),c=document.createElement('canvas');c.width=C;c.height=R;const x=c.getContext('2d',{willReadFrequently:true});
+ const ar=p.w/p.h,ir=img.width/img.height;let sw=img.width,sh=img.height;if(ir>ar)sw=sh*ar;else sh=sw/ar;
+ x.fillStyle='#fff';x.fillRect(0,0,C,R);x.imageSmoothingQuality='high';x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,C,R);
+ const d=x.getImageData(0,0,C,R).data,n=C*R,px=i=>[d[i*4],d[i*4+1],d[i*4+2]],ds=(a,b)=>(a[0]-b[0])**2*.3+(a[1]-b[1])**2*.59+(a[2]-b[2])**2*.11;
+ let ce=[px(0)];while(ce.length<k){let bi=0,bd=-1;for(let i=0;i<n;i+=3){const v=Math.min(...ce.map(q=>ds(q,px(i))));if(v>bd){bd=v;bi=i}}ce.push(px(bi))}
+ const as=new Array(n).fill(0);
+ for(let it=0;it<10;it++){const su=ce.map(()=>[0,0,0,0]);for(let i=0;i<n;i++){const q=px(i);let b=0,bv=1e9;ce.forEach((e,j)=>{const v=ds(e,q);if(v<bv){bv=v;b=j}});as[i]=b;const s=su[b];s[0]+=q[0];s[1]+=q[1];s[2]+=q[2];s[3]++}ce=ce.map((e,j)=>su[j][3]?su[j].slice(0,3).map(v=>v/su[j][3]):e)}
+ p.C=C;p.R=R;p.grid=enc(as);p.src='photo';p.pal=ce.map((e,j)=>({n:'Couleur '+(j+1),c:'#'+e.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}))}
+// rangs
+const reg=()=>{if(!isP())return{C:P.C,R:P.R,ox:0,oy:0};const [c,q,nx]=tdim(P);return{C:c,R:q,ox:P.tile%nx*c,oy:(P.tile/nx|0)*q}};
+const total=()=>{const{C,R}=reg();return P.tech=='ms'?R:C+R-1};
+function cells(r){const a=[],{C,R,ox,oy}=reg(),g=P.hand=='g';
+ if(P.tech=='ms'){const y=R-1-r;for(let x=C-1;x>=0;x--)a.push([x,y]);if(r%2)a.reverse()}
+ else{for(let y=0;y<R;y++){const x=C-1-(r-(R-1-y));if(x>=0&&x<C)a.push([x,y])}if(r%2)a.reverse()}
+ return a.map(([x,y])=>[(g?C-1-x:x)+ox,y+oy])}
+const key=()=>isP()?P.tile:'a',len=()=>P.row<total()?cells(P.row).length:0,getN=()=>Math.min(P.pos?.[key()]||0,len());
+const mark=()=>{P.last=Date.now()},setN=n=>{P.pos={...P.pos,[key()]:clamp(n,0,len())};mark();save();work();draw()};
+const runs=r=>{const o=[];for(const [x,y] of cells(r)){const c=at(y*P.C+x),l=o[o.length-1];l&&l[0]==c?l[1]++:o.push([c,1])}return o};
+function dirText(r){const g=P.hand=='g',L=g?'la droite':'la gauche',D=g?'la gauche':'la droite';
+ if(P.tech=='ms')return r%2?`Envers : lisez la grille vers ${D}.`:`Endroit : lisez la grille vers ${L}.`;
+ if(!r)return `Premier bloc, dans le coin en bas à ${g?'gauche':'droite'}.`;
+ const q=reg(),up=r%2,inc=up?r<q.C:r<q.R,ei=up?r<q.R:r<q.C;
+ return `${up?'On monte':'On descend'} la diagonale vers ${up?D:L}. ${inc?'Début : augmentation.':'Début : diminution.'} ${ei?'':'Fin : diminution, pas de bloc sur le dernier.'}`}
+// dessin
+let solo=false;const chart=()=>tab=='work'||(tab=='draw'&&solo);let cw=0,ch=0,ox=0,oy=0;
+function draw(){const v=$('view'),cv=$('cv'),G=chart(),mr=G?28:0,mb=G?22:0,V=G?reg():{C:P.C,R:P.R,ox:0,oy:0},{C,R}=V,asp=G?1:P.sx/P.sy,bw=(v.clientWidth||320)-mr,mh=innerHeight*.54-4-mb;
+ ox=V.ox;oy=V.oy;const base=Math.min(bw/C,mh/(R*asp));cw=base*zoom;ch=cw*asp;const w=cw*C,h=ch*R,W2=w+mr,H2=h+mb,k=Math.min(Math.max(devicePixelRatio||1,1),3,Math.sqrt(9e6/(W2*H2)));
+ cv.width=W2*k;cv.height=H2*k;cv.style.width=W2+'px';cv.style.height=H2+'px';cv.style.touchAction=painting?'none':'auto';
+ const x=cv.getContext('2d');x.scale(k,k);for(let j=0;j<R;j++)for(let i=0;i<C;i++)cell(x,i+ox,j+oy);
+ if(G)rules(x,C,R,w,h);
+ if(isP()&&!G){const [c,q,nx,ny]=tdim(P);x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=Math.max(1,cw/2.5);x.beginPath();for(let i=1;i<nx;i++){x.moveTo(i*c*cw,0);x.lineTo(i*c*cw,h)}for(let j=1;j<ny;j++){x.moveTo(0,j*q*ch);x.lineTo(w,j*q*ch)}x.stroke();if(tab=='draw'&&!painting){x.strokeStyle='#e4003f';x.lineWidth=3;x.strokeRect(P.tile%nx*c*cw+1.5,(P.tile/nx|0)*q*ch+1.5,c*cw-3,q*ch-3)}}
+ if(tab=='work'){const n=total();x.fillStyle='rgba(255,255,255,.6)';for(let r=0;r<P.row;r++)for(const [i,j] of cells(r))x.fillRect((i-ox)*cw,(j-oy)*ch,cw+.3,ch+.3);
+  if(P.row<n){cells(P.row).slice(0,getN()).forEach(([i,j])=>x.fillRect((i-ox)*cw,(j-oy)*ch,cw+.3,ch+.3));x.strokeStyle='#e4003f';x.lineWidth=Math.max(1.5,cw/7);for(const [i,j] of cells(P.row))x.strokeRect((i-ox)*cw+.5,(j-oy)*ch+.5,cw-1,ch-1);const l=getN()&&cells(P.row)[getN()-1];if(l){x.fillStyle='#e4003f';x.beginPath();x.arc((l[0]-ox+.5)*cw,(l[1]-oy+.5)*ch,Math.max(3,cw*.36),0,7);x.fill()}}}}
+function rules(x,C,R,w,h){const g=P.hand=='g';x.strokeStyle='#2f7de1';x.lineWidth=cw<5?.7:2;x.beginPath();
+ for(let i=10;i<C;i+=10){const q=(g?i:C-i)*cw;x.moveTo(q,0);x.lineTo(q,h)}for(let j=10;j<R;j+=10){x.moveTo(0,h-j*ch);x.lineTo(w,h-j*ch)}x.stroke();
+ x.fillStyle=getComputedStyle(document.body).color;x.font='600 11px "Nunito Sans",sans-serif';x.textBaseline='middle';const st=(c,m)=>[1,2,5,10,20,50].find(q=>q*c>=m)||50,sx=st(cw,C>99?24:17),sy=st(ch,13),ok=(n,s)=>s>2?n==1||n%s==0:(n-1)%s==0;
+ x.textAlign='center';for(let n=1;n<=C;n++)if(ok(n,sx))x.fillText(n,((g?n:C-n+1)-.5)*cw,h+12);
+ x.textAlign='left';for(let n=1;n<=R;n++)if(ok(n,sy))x.fillText(n,w+6,h-(n-.5)*ch)}
+function cell(x,i,j){x.fillStyle=P.pal[at(j*P.C+i)]?.c||'#fff';const vv=(i+j)%2;i-=ox;j-=oy;x.fillRect(i*cw,j*ch,cw+.3,ch+.3);
+ if(chart()){if(cw<5)return;x.strokeStyle='#9b939c';x.lineWidth=.8;x.strokeRect(i*cw,j*ch,cw,ch);return}
+ if(cw>4){x.strokeStyle='rgba(0,0,0,.16)';x.lineWidth=Math.max(.5,cw/16);x.beginPath();if(P.tech=='ms'){x.moveTo((i+.15)*cw,(j+.2)*ch);x.lineTo((i+.5)*cw,(j+.8)*ch);x.lineTo((i+.85)*cw,(j+.2)*ch)}else{const v=vv;for(const q of[.25,.5,.75])v?(x.moveTo((i+q)*cw,(j+.12)*ch),x.lineTo((i+q)*cw,(j+.88)*ch)):(x.moveTo((i+.12)*cw,(j+q)*ch),x.lineTo((i+.88)*cw,(j+q)*ch))}x.stroke()}}
+const fr=(n,d=0)=>n.toLocaleString('fr-FR',{maximumFractionDigits:d});
+const unit=n=>P.tech=='ms'?(n>1?'mailles':'maille'):(n>1?'blocs':'bloc');
+function ui(){
+ $('proj').innerHTML=(list.some(p=>p.id==P.id)?list:[P,...list]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('proj').value=P.id;
+ $('tech').value=P.tech=='c2c'&&P.mini?'mini':P.tech;for(const k of['w','h','scale','gap','border','wool','sx','sy','ball','name','hand','m2'])if(document.activeElement!=$(k)||$(k).tagName=='SELECT')$(k).value=P[k];
+ const z=P.w+'x'+P.h,pt=isP();$('patchm').hidden=!pt;$('solo').hidden=tab!='draw';$('solo').textContent=solo?'Toute la couverture':pt?'Grille du carré':'Voir la grille';document.querySelectorAll('.bigm').forEach(b=>b.hidden=pt);document.querySelectorAll('[data-src]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src==P.src));
+ if(pt){const t=P.tiles[P.tile]||P.tiles[P.tile=0];$('tt').textContent=`Carré ${P.tile+1} sur ${P.tiles.length}`;const ks=isN(P)?'n':isR(P)?'r':'s';if($('tm').dataset.s!=ks){$('tm').dataset.s=ks;$('tm').innerHTML=Object.entries(kit(P)).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')}document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st==ks));$('lk').hidden=ks!='r';$('lc').hidden=isR(P);$('tk').value=t.k||'g';$('tm').value=t.m;$('tb').innerHTML=P.pal.slice(0,ks=='n'?2:5).map((c,i)=>`<option value="${i}">${esc(c.n)}</option>`).join('');$('tb').value=t.b;$('sq').value=P.sq;$('cc').value=P.cc||'n'}
+$('size').value=[...$('size').options].some(o=>o.value==z)?z:'free';
+ document.querySelectorAll('#motifs button').forEach(b=>b.setAttribute('aria-pressed',P.src=='motif'&&b.dataset.m==P.m1));
+ $('pal').innerHTML=P.pal.map((c,i)=>`<div><input type="color" value="${esc(c.c)}" data-c="${i}" aria-label="Teinte ${esc(c.n)}"><input value="${esc(c.n)}" maxlength="24" data-n="${i}" aria-label="Nom de la couleur ${i+1}"><button data-b="${i}" aria-pressed="${painting&&brush==i}">Pinceau</button></div>`).join('');
+ $('addc').hidden=P.pal.length>19;$('undo').disabled=!undo.length;$('paint').setAttribute('aria-pressed',painting);$('nc').disabled=false;
+ const rw=P.C*10/P.sx,rh=P.R*10/P.sy;
+ const td=pt?tdim(P):0;$('info').textContent=pt?`${P.tiles.length} carrés de ${P.sq} cm (${td[2]} × ${td[3]}), soit environ ${fr(rw)} × ${fr(rh)} cm. Chaque carré : ${td[0]} × ${td[1]} ${P.tech=='ms'?'mailles et rangs':'blocs'}.`:`${P.C} × ${P.R} ${P.tech=='ms'?'mailles et rangs':'blocs'}, soit environ ${fr(rw)} × ${fr(rh)} cm.`+(rw<P.w-(pt?P.sq:4)||rh<P.h-(pt?P.sq:4)?' Taille limitée par la grille : prenez une laine plus grosse ou le C2C.':'')+(P.src=='motif'&&P.fit===false?' Les chats sont trop grands pour cette couverture : réduisez leur grandeur.':'');
+ work();yarn()}
+function work(){const n=total();P.row=clamp(P.row,0,n);const fin=P.row>=n,pt=isP();$('tnav').hidden=!pt;const fd=pt?P.tiles.filter((_,k)=>(P.rows[k]||0)>=n).length:0;if(pt)$('tl').textContent=`Carré ${P.tile+1} : ${kit(P)[P.tiles[P.tile].m][0]} (${fd}/${P.tiles.length} finis)`;$('copy').textContent=pt?'Copier le patron de ce carré':'Copier tout le patron';
+ $('big').textContent=fin?(pt?'Carré fini !':'Terminé !'):`Rang ${P.row+1}`;$('dir').textContent=fin?pt?'Arrêtez le fil, rentrez les bouts, puis passez au carré suivant avec la flèche.':`Les ${n} rangs sont faits. Rentrez les fils et ajoutez un tour de mailles serrées si vous voulez une finition nette.`:`sur ${n}. `+dirText(P.row);
+ document.querySelector('#bar i').style.width=P.row/n*100+'%';$('nextrow').disabled=fin;$('prevrow').disabled=!P.row;$('goto').max=n;
+ const nn=getN(),L=len(),u=P.tech=='ms'?'maille':'bloc';$('nl').parentNode.hidden=fin;$('nl').textContent=nn?`Arrêt après ${nn} ${u}${nn>1?'s':''} sur ${L}`:`Début du rang : 0 ${u} sur ${L}`;$('pt').hidden=fin||nn>=L;if(!fin&&nn<L){const [cx,cy]=cells(P.row)[nn],c=P.pal[at(cy*P.C+cx)];$('pt').innerHTML=`<span class="sw" style="width:38px;height:38px;background:${esc(c?.c)}"></span><span>Valider ${u=='bloc'?'le bloc':'le point'} ${nn+1} : ${esc(c?.n)}</span>`}$('nm').disabled=!nn;$('np').disabled=$('n5').disabled=nn>=L;
+ $('stop').textContent=P.last?`Enregistré le ${new Date(P.last).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} : ${pt?`carré ${P.tile+1}, `:''}${fin?'terminé':`rang ${P.row+1}, ${nn} ${u}${nn>1?'s':''} sur ${L}`}.`:'Votre place s’enregistre toute seule. Touchez dans le rang encadré en rouge le dernier petit carré crocheté.';
+ let sm=0;$('runs').innerHTML=fin?'':runs(P.row).map(([c,k],i)=>{const d=clamp(nn-sm,0,k);sm+=k;return`<li><button data-e="${sm}" data-s="${sm-k}" class="${d==k?'x':''}"><span class="sw" style="background:${esc(P.pal[c]?.c)}"></span><b>${k}</b><span>${esc(P.pal[c]?.n)}${d&&d<k?` (${d} faits sur ${k})`:''}</span></button></li>`}).join('');
+ $('how').innerHTML=(P.tech=='ms'?[`Départ : ${reg().C+1} mailles en l’air. Piquez la première maille serrée dans la 2e maille à partir du crochet.`,`À la fin de chaque rang : 1 maille en l’air, puis tournez.`,`Changement de couleur : terminez la dernière maille de l’ancienne couleur avec la nouvelle.`]:
+ (P.mini?[`Mini C2C : chaque bloc est fait de 2 demi-brides, au lieu de 3 brides en C2C classique.`,`Premier bloc : 4 mailles en l’air, 1 demi-bride dans la 3e et dans la 4e maille à partir du crochet.`,`Début avec augmentation : tournez, 4 mailles en l’air, 1 demi-bride dans la 3e et dans la 4e maille à partir du crochet.`,`Début avec diminution : tournez, 1 maille coulée dans chaque demi-bride du bloc et dans l’arceau, puis commencez le bloc.`,`Blocs suivants : 1 maille coulée dans l’arceau du bloc d’en dessous, 2 mailles en l’air, 2 demi-brides dans le même arceau.`,`Changement de couleur : faites la maille coulée avec la nouvelle couleur.`]:[`Premier bloc : 6 mailles en l’air, puis 1 bride dans la 4e, la 5e et la 6e maille à partir du crochet.`,`Début avec augmentation : tournez, 6 mailles en l’air, 1 bride dans la 4e, la 5e et la 6e maille à partir du crochet.`,`Début avec diminution : tournez, 1 maille coulée dans chacune des 3 brides et dans l’arceau, puis commencez le bloc.`,`Blocs suivants : 1 maille coulée dans l’arceau du bloc d’en dessous, 3 mailles en l’air, 3 brides dans le même arceau.`,`Changement de couleur : faites la maille coulée avec la nouvelle couleur.`])).map(t=>`<p>${t}</p>`).join('')+(pt&&isR(P)?'<p>Moustaches : brodez-les à la fin avec un fil de couleur contrastée, 3 de chaque côté du museau. Pour les petites zones de couleur, préparez une mini-pelote par zone.</p>':'')+(pt?'<p>Assemblage : bloquez les carrés à la même taille, placez-les comme sur l’aperçu, puis cousez-les ou joignez-les en mailles coulées. Finissez par un tour de mailles serrées.</p>':'')+'<p>Pour noter où vous en êtes, touchez une couleur de la liste quand elle est faite, ou le dernier petit carré crocheté sur la grille. Le point rouge montre votre arrêt.</p>'}
+function yarn(){const n=P.pal.map(()=>0);for(const c of P.grid)n[parseInt(c,36)]++;const per=W[P.wool].m*(P.tech=='ms'?1:.85)*1.1/(P.sx*P.sy*100);
+ let tb=0,tm=0;const rows=n.map((k,i)=>{if(!k)return'';const m=k*per,b=Math.ceil(m/P.ball);tb+=b;tm+=m;return`<tr><td><span class="row" style="flex-wrap:nowrap"><span class="sw" style="flex:none;background:${esc(P.pal[i].c)}"></span>${esc(P.pal[i].n)}</span></td><td>${fr(m)} m</td><td><b>${b}</b></td></tr>`}).join('');
+ $('need').innerHTML=`<tr><th>Couleur</th><th>Longueur</th><th>Pelotes</th></tr>${rows}<tr><th>Total</th><th>${fr(tm)} m</th><th>${tb}</th></tr>`;
+ $('lsx').textContent=P.tech=='ms'?'Mailles sur 10 cm':'Blocs en largeur, 10 cm';$('lsy').textContent=P.tech=='ms'?'Rangs sur 10 cm':'Blocs en hauteur, 10 cm'}
+const all=()=>{ui();draw()};
+let mt;const say=t=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',5000)};
+const snap=()=>{undo.push(JSON.stringify(P));if(undo.length>30)undo.shift()};
+// sauvegarde
+const K='couverture-chats';const local=()=>{try{localStorage.setItem(K,JSON.stringify({list,cur:P.id}))}catch{}};
+const dirty=new Set();let busy=false,st;
+function save(){P.t=Date.now();const i=list.findIndex(p=>p.id==P.id);i<0?list.unshift(P):list[i]=P;local();dirty.add(P.id);clearTimeout(st);st=setTimeout(flush,900)}
+async function flush(){if(!store||!ready||busy)return;busy=true;
+ for(const id of[...dirty]){dirty.delete(id);const p=list.find(q=>q.id==id);if(!p)continue;try{await store.doc(id).set(JSON.parse(JSON.stringify(p)));p.s=1;local()}catch(e){dirty.add(id);say('Sauvegarde en ligne impossible pour le moment. La couverture est gardée sur cet appareil.');break}}
+ busy=false}
+setInterval(()=>{if(dirty.size)flush()},20000);
+async function connect(){try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;store=db.collection('data/users/'+id);
+ store.onSnapshot(s=>{if(s.metadata?.fromCache)return;const seen=new Set();let ch=false;
+  for(const d of s.docs){const r=JSON.parse(JSON.stringify(d.data()));if(!r.grid||!r.pal)continue;seen.add(r.id);const i=list.findIndex(p=>p.id==r.id);if(i<0){if(!gone.has(r.id)){r.s=1;list.push(r);ch=true}}else{list[i].s=1;if(r.t>list[i].t){r.s=1;const cur=list[i].id==P.id;list[i]=r;if(cur)P=r;ch=true}else if(r.t<list[i].t)dirty.add(r.id)}}
+  for(const p of[...list])if(!seen.has(p.id)){if(p.s&&!dirty.has(p.id)){list=list.filter(q=>q!=p);ch=true}else dirty.add(p.id)}
+  if(!ready&&!P.t&&list.length){P=[...list].sort((a,b)=>b.t-a.t)[0];ch=true}
+  const first=!ready;ready=true;if(ch){if(P.t&&!list.includes(P))P=list[0]||mk();local();if(!document.activeElement?.matches('#pal input,#name'))all();if(first&&tab=='draw')resume()}flush()},()=>{})}catch{}}
+const gone=new Set(),mk=()=>{const p=fresh();build(p);return p};
+// actions
+function change(f,msg){snap();const t=P.tech,C=P.C,R=P.R;f();if(P.src!='photo')build(P);else if(img)fromPhoto(P,P.pal.length);else resample(P);
+ if((t!=P.tech||C!=P.C||R!=P.R)&&(P.row||Object.keys(P.rows||{}).length)){P.row=0;P.rows={};P.pos={};msg='Nouvelle grille : le compteur repart au rang 1. « Annuler » revient en arrière.'}save();all();if(msg)say(msg)}
+const dsq=()=>isR(P)?26:18;
+const toBig=()=>{if(P.src!='motif'){P.pal=topal(PAL);P.src='motif';autoScale()}};
+const autoScale=()=>{P.scale=clamp(Math.round(dims(P)[0]/40),1,8);P.gap=clamp(P.scale*3,1,10);P.border=clamp(P.scale*2,0,10)};
+$('motifs').innerHTML=Object.entries(M).map(([k,[n]])=>`<button data-m="${k}" aria-label="${n}" title="${n}"><canvas></canvas></button>`).join('');
+document.querySelectorAll('#motifs button').forEach(b=>{const m=M[b.dataset.m][1],c=b.firstChild,x=c.getContext('2d');c.width=m[0].length*8;c.height=m.length*8;m.forEach((r,y)=>[...r].forEach((v,i)=>{if(v!='.'){x.fillStyle=[,'#8a3f5c','#fff3d6','#f08aa5'][v];x.fillRect(i*8,y*8,8,8)}}));
+ b.onclick=()=>change(()=>{toBig();P.m1=b.dataset.m})});
+$('m2').innerHTML=Object.entries(M).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
+$('m2').onchange=e=>change(()=>{toBig();P.m2=e.target.value});
+$('tk').innerHTML=Object.entries(CO).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('tk').onchange=e=>one(t=>t.k=e.target.value);
+const setStyle=v=>{P.style=v;if(v=='n'){P.pal=topal([['Blanc','#ffffff'],['Noir','#17151a']]);P.sq=dsq();P.tiles=[];return}if(P.pal.length<10)P.pal=topal(PP);P.pal=[...P.pal.slice(0,10),...(v=='r'?topal(RP):[])];P.pal[7]=v=='r'?{n:'Rose pâle',c:'#e7a3ad'}:{n:'Rose',c:'#e0608a'};P.sq=dsq();P.tiles=[]};
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.dataset.st!=(isN(P)?'n':isR(P)?'r':'s'))change(()=>setStyle(b.dataset.st))});
+document.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{if(b.dataset.src==P.src)return;change(()=>{if(b.dataset.src=='motif')toBig();else{P.src='patch';P.pal=topal(PP);setStyle('r');P.tiles=[];P.rows={};P.pos={};P.tile=0;P.cc=P.cc||'n';P.tech='ms';[P.sx,P.sy]=W[P.wool].ms;P.sq=dsq()}})});
+const one=f=>{snap();const t=P.tiles[P.tile]={...P.tiles[P.tile]};f(t);const g=[...P.grid];tile(P,g,P.tile);P.grid=enc(g);delete P.rows[P.tile];if(P.pos)delete P.pos[P.tile];P.row=0;save();all()};
+$('tm').onchange=e=>one(t=>t.m=e.target.value);$('tb').onchange=e=>one(t=>t.b=+e.target.value);
+$('sq').onchange=e=>{const v=+e.target.value;if(v>0)change(()=>P.sq=clamp(v,8,130));if(v>0&&P.sq>v)say(`Il faut au moins ${P.sq} cm avec cette laine et cette technique pour que le chat soit lisible.`);e.target.value=P.sq};
+const remix=()=>{snap();patch(P,true);save();all()};$('mix').onclick=remix;$('cc').onchange=e=>{snap();P.cc=e.target.value;P.tiles=P.tiles.map(t=>({...t,c:P.cc=='m'&&Math.random()<.35?8:5}));patch(P);save();all()};
+const pick=k=>{P.tile=(k+P.tiles.length)%P.tiles.length;P.row=P.rows[P.tile]||0;zoom=tab=='work'?1:zoom;if(P.t)save();all()};
+$('tp').onclick=()=>pick(P.tile-1);$('tn').onclick=()=>pick(P.tile+1);
+$('cv').onclick=e=>{if(tab=='work'&&!painting&&P.row<total()){const r=$('cv').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/cw)+ox,y=(e.clientY-r.top)/ch+oy,c=cells(P.row);let b=-1,bd=1.6;c.forEach(([i,j],q)=>{if(P.tech=='ms'&&i!=x)return;const d=P.tech=='ms'?Math.abs(j+.5-y):Math.hypot(i+.5-((e.clientX-r.left)/cw+ox),j+.5-y);if(d<bd){bd=d;b=q}});if(b>=0)setN(getN()==b+1?b:b+1);else say('Touchez un petit carré du rang encadré en rouge.');return}
+ if(painting||!isP()||chart())return;const r=$('cv').getBoundingClientRect(),[c,q,nx,ny]=tdim(P);pick(clamp((e.clientY-r.top)/ch/q|0,0,ny-1)*nx+clamp((e.clientX-r.left)/cw/c|0,0,nx-1))};
+$('size').onchange=e=>{if(e.target.value=='free'){$('w').focus();return}change(()=>[P.w,P.h]=e.target.value.split('x').map(Number))};
+for(const [k,a,b] of[['w',20,250],['h',20,250],['sx',1,40],['sy',1,40]])$(k).onchange=e=>{const v=parseFloat(e.target.value);if(v>0)change(()=>P[k]=clamp(v,a,b));e.target.value=P[k]};
+for(const k of['scale','gap','border'])$(k).onchange=e=>change(()=>P[k]=+e.target.value);
+const gauge=()=>{[P.sx,P.sy]=W[P.wool][P.tech=='c2c'&&P.mini?'mini':P.tech];autoScale()};
+$('tech').onchange=e=>change(()=>{const v=e.target.value;P.mini=v=='mini';P.tech=P.mini?'c2c':v;P.sq=dsq();gauge()});
+$('wool').onchange=e=>change(()=>{P.wool=e.target.value;P.ball=W[P.wool].ball;P.sq=dsq();gauge()});
+$('ball').onchange=e=>{const v=+e.target.value;if(v>0){snap();P.ball=clamp(v,10,2000);save()}ui()};
+$('hand').onchange=e=>{snap();P.hand=e.target.value;P.pos={...P.pos,[key()]:0};save();all()};
+$('name').onchange=e=>{P.name=e.target.value.trim()||'Ma couverture';save();ui()};
+$('pal').oninput=e=>{const d=e.target.dataset;if(d.c!=null){P.pal[d.c].c=e.target.value;draw()}if(d.n!=null)P.pal[d.n].n=e.target.value;};
+$('pal').onchange=e=>{if(e.target.dataset.n!=null&&!e.target.value.trim())P.pal[e.target.dataset.n].n='Couleur '+(+e.target.dataset.n+1);save();work();yarn()};
+const setPaint=v=>{painting=v;if(v&&zoom==1)zoom=3;all();if(v)say('Glissez le doigt sur la grille pour peindre. Touchez « Peindre » pour la déplacer à nouveau.')};
+$('pal').onclick=e=>{const b=e.target.dataset.b;if(b!=null){brush=+b;setPaint(true);$('view').scrollIntoView({block:'nearest'})}};
+$('addc').onclick=()=>{snap();P.pal.push({n:'Couleur '+(P.pal.length+1),c:'#6aa5b8'});save();ui()};
+$('paint').onclick=()=>setPaint(!painting);
+const setZ=z=>{const v=$('view'),a=(v.scrollLeft+v.clientWidth/2)/v.scrollWidth,b=(v.scrollTop+v.clientHeight/2)/v.scrollHeight;zoom=clamp(z,1,8);draw();v.scrollLeft=a*v.scrollWidth-v.clientWidth/2;v.scrollTop=b*v.scrollHeight-v.clientHeight/2};
+$('solo').onclick=()=>{solo=!solo;zoom=1;all()};$('zi').onclick=()=>setZ(zoom*1.5);$('zo').onclick=()=>setZ(zoom/1.5);
+$('undo').onclick=()=>{if(undo.length){P=JSON.parse(undo.pop());save();all()}};
+let last=null;const dot=e=>{const r=$('cv').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/cw)+ox,y=Math.floor((e.clientY-r.top)/ch)+oy;const a=last||[x,y],n=Math.max(1,Math.abs(x-a[0]),Math.abs(y-a[1])),g=[...P.grid],c=$('cv').getContext('2d');
+ for(let i=0;i<=n;i++){const u=Math.round(a[0]+(x-a[0])*i/n),v=Math.round(a[1]+(y-a[1])*i/n);if(u>=0&&v>=0&&u<P.C&&v<P.R){g[v*P.C+u]=brush;P.grid=enc(g);cell(c,u,v)}}last=[x,y]};
+$('cv').onpointerdown=e=>{if(!painting)return;if(brush>=P.pal.length)brush=0;snap();$('cv').setPointerCapture(e.pointerId);last=null;dot(e)};
+$('cv').onpointermove=e=>{if(painting&&last)dot(e)};$('cv').onpointerup=$('cv').onpointercancel=()=>{if(last){last=null;save();ui();draw()}};
+function show(t){tab=t;painting=false;zoom=1;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.tab==t);for(const i of['draw','work','yarn'])$(i).hidden=i!=t;all();follow()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function follow(){if(tab!='work'||P.row>=total())return;const c=cells(P.row),[x,y]=c[c.length>>1],v=$('view');v.scrollTop=(y-oy)*ch-v.clientHeight/2;v.scrollLeft=(x-ox)*cw-v.clientWidth/2}
+const go=r=>{P.row=clamp(r,0,total());if(isP())P.rows[P.tile]=P.row;P.pos={...P.pos,[key()]:0};mark();save();work();draw();follow()};
+$('nextrow').onclick=()=>go(P.row+1);$('prevrow').onclick=()=>go(P.row-1);$('goto').onchange=e=>{const v=parseInt(e.target.value);if(v>0)go(v-1);e.target.value=''};
+$('runs').onclick=e=>{const b=e.target.closest('button');if(b)setN(getN()>=+b.dataset.e?+b.dataset.s:+b.dataset.e)};
+$('pt').onclick=()=>{setN(getN()+1);if(getN()>=len())say('Rang fini ! Touchez « Rang terminé ».')};
+$('nm').onclick=()=>setN(getN()-1);$('np').onclick=()=>setN(getN()+1);$('n5').onclick=()=>setN(getN()+5);
+addEventListener('visibilitychange',()=>{if(document.hidden&&dirty.size)flush()});
+$('copy').onclick=async()=>{const L=[P.name,isP()?$('tl').textContent:'',$('info').textContent,''];for(let r=0;r<total();r++)L.push(`Rang ${r+1} (${dirText(r).trim()}) `+runs(r).map(([c,k])=>`${k} ${P.pal[c]?.n}`).join(', '));try{await navigator.clipboard.writeText(L.join('\n'));say('Patron copié. Collez-le dans une note ou un message.')}catch{say('La copie a été refusée par le navigateur.')}$('msg').scrollIntoView({block:'nearest'})};
+$('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{img=i;snap();fromPhoto(P,+$('nc').value);P.row=0;save();all();$('view').scrollIntoView({block:'nearest'});say(P.C<60?'Photo transformée. Pour plus de détails, choisissez « Mailles serrées ».':'Photo transformée en grille.');};i.onerror=()=>say('Cette photo ne s’ouvre pas. Essayez en JPG ou PNG.');i.src=u;e.target.value=''};
+$('nc').onchange=e=>{if(P.src=='photo'&&img){snap();fromPhoto(P,+e.target.value);save();all()}};
+const open=p=>{P=p;undo=[];img=null;zoom=1;local();all()};
+$('proj').onchange=e=>open(list.find(p=>p.id==e.target.value)||P);
+$('new').onclick=()=>{const p=mk();p.name='Couverture '+(list.length+1);open(p);save();show('draw')};
+$('cex').onclick=async()=>{const t='CHATS1:'+JSON.stringify({...P,s:undefined}),a=$('code');a.value=t;try{await navigator.clipboard.writeText(t);say('Code copié.')}catch{a.focus();a.select();say('Le code est sélectionné : copiez-le à la main.')}};
+$('cim').onclick=()=>{let q;try{q=JSON.parse($('code').value.trim().replace(/^CHATS1:/,''))}catch{}
+ const N=v=>typeof v=='number'&&isFinite(v)&&v>0;
+ if(!q||!/^[\w-]{3,40}$/.test(q.id)||!['patch','motif','photo'].includes(q.src)||!['ms','c2c'].includes(q.tech)||!W[q.wool]||!M[q.m1]||![q.w,q.h,q.sx,q.sy,q.ball,q.C,q.R].every(N)||q.C>220||q.R>320||!Array.isArray(q.pal)||!q.pal.every(c=>/^#[0-9a-f]{6}$/i.test(c.c)&&typeof c.n=='string')||typeof q.grid!='string'||q.grid.length!=q.C*q.R||[...q.grid].some(c=>!(parseInt(c,36)<q.pal.length))||(q.src=='patch'&&!(Array.isArray(q.tiles)&&q.tiles.length&&q.tiles.every(t=>kit(q)[t.m]&&q.pal[t.b])))){say('Ce code est incomplet ou abîmé. Recopiez-le en entier.');return}
+ q.rows=q.rows||{};delete q.s;q.row=q.row||0;q.tile=q.tiles?.[q.tile]?q.tile:0;q.name=String(q.name||'Couverture');const i=list.findIndex(p=>p.id==q.id);if(i>=0)list[i]=q;open(q);save();$('code').value='';say('Couverture ouverte.');resume()};
+let arm=0;$('del').onclick=async()=>{const b=$('del');if(!arm){arm=setTimeout(()=>{arm=0;b.textContent='Supprimer'},4000);b.textContent='Confirmer la suppression';return}clearTimeout(arm);arm=0;b.textContent='Supprimer';const id=P.id;gone.add(id);dirty.delete(id);list=list.filter(p=>p.id!=id);open(list[0]||mk());if(store)try{await store.doc(id).delete()}catch{gone.delete(id);say('La suppression en ligne a échoué.')}};
+try{const s=JSON.parse(localStorage.getItem(K));if(s?.list?.length){list=s.list;P=list.find(p=>p.id==s.cur)||list[0]}}catch{}
+const resume=()=>{if(P.last||P.row)show('work')};
+P=P||mk();all();resume();const ro=new ResizeObserver(()=>draw());ro.observe($('left'));
+if(window.claude?.use)connect();
+}
+</script></body></html>
